@@ -1,0 +1,8 @@
+{
+  "identifier": "local-main",
+  "description": "Local document window; no plugin filesystem or dialog commands exposed.",
+  "windows": [
+    "main"
+  ],
+  "permissions": []
+}

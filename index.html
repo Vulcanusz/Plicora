@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plicora — Offline document tracker</title>
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<header>
+<div class="brand">
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path fill="#1e40af" fill-rule="evenodd" d="M48 76 98 25h65l50 51v53l-50 51H98v15l-50 38Z M98 76h65v53H98Z"/><path fill="#7391ed" d="M163 25l50 51v53l-50 51Z"/><path fill="#7492ec" d="M48 180l50-51h65v51Z"/><path fill="#173588" d="M48 76l50 12V76ZM48 180h50v15Z"/><path fill="#142d79" d="M163 25v51h-10Z"/><path fill="#5e79ca" d="M153 129h10v51Z"/><path fill="none" d="M98 76h65v53H98Z"/><path fill="#1e40af" d="M48 76h50v53l-50 51Z"/><path fill="#173588" d="M48 76h50v13Z"/></svg>plicora
+</div>
+<div class="row">
+<button class="ghost" id="quickSearch" disabled title="Ctrl+K">Search all documents</button>
+<button class="ghost" id="themeBtn" disabled>Dark theme</button>
+<button class="ghost" id="helpBtn" disabled>Help</button>
+</div>
+</header>
+<div class="app">
+<aside>
+<div class="sideheading"><button class="ghost" id="myDocuments" disabled>My Documents</button></div>
+<div class="sideheading"><button class="ghost" id="reviewQueue" disabled>Review Queue</button></div>
+<div class="sideheading">
+<span class="section-label">Document packages</span>
+<button class="ghost" id="newProject" disabled title="New package">+ New</button>
+</div>
+<div id="projectList">
+</div>
+<div class="sidebottom">
+<button class="ghost" id="backupBtn" disabled>Storage & backup</button>
+</div>
+</aside>
+<main id="main">
+</main>
+</div>
+<footer>
+<span id="footerLeft">Local storage · Not encrypted</span>
+<span id="operationProgress" role="status" aria-live="polite" hidden></span>
+<span id="footerRight">No packages</span>
+</footer>
+<dialog id="modal">
+</dialog>
+<div id="toast" class="toast hidden">
+</div>
+<input type="file" id="filePicker" multiple hidden>
+<input type="file" id="backupPicker" accept=".json" hidden>
+<script src="src/utils.js"></script>
+<script src="src/schema.js"></script>
+<script src="src/storage.js"></script>
+<script src="src/rules.js"></script>
+<script src="src/library.js"></script>
+<script src="src/documents.js"></script>
+<script src="src/operation.js"></script>
+<script src="src/tauri-save.js"></script>
+<script src="src/export.js"></script>
+<script src="src/backup.js"></script>
+<script src="src/workspace-features.js"></script>
+<script src="src/pdf-preview.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+name: Windows candidate
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: JavaScript tests
+        shell: pwsh
+        run: |
+          foreach ($test in Get-ChildItem tests/*.test.cjs) {
+            node $test.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - run: rustup default stable-msvc
+      - name: Check locked Cargo metadata
+        run: cargo metadata --locked --format-version 1 --manifest-path src-tauri/Cargo.toml --no-deps
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit --file src-tauri/Cargo.lock --deny warnings
+      - run: cargo install tauri-cli --version "^2" --locked
+      - run: python stage.py
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: cargo tauri build -- --locked
+      - run: python scripts/collect_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plicora-windows-x64-candidate
+          path: release-candidate/
+          if-no-files-found: error

@@ -1,0 +1,6 @@
+/frontend/
+/src-tauri/target/
+*.log
+
+/release-candidate/
+__pycache__/
