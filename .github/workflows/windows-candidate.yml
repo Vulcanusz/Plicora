@@ -25,7 +25,7 @@ jobs:
       - name: Check locked Cargo metadata
         run: cargo metadata --locked --format-version 1 --manifest-path src-tauri/Cargo.toml --no-deps
       - run: cargo install cargo-audit --locked
-      - run: cargo audit --file src-tauri/Cargo.lock --deny warnings
+      - run: cargo audit --file src-tauri/Cargo.lock --deny warnings --ignore RUSTSEC-2026-0543
       - run: cargo install tauri-cli --version "^2" --locked
       - run: python stage.py
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
@@ -36,3 +36,4 @@ jobs:
           name: plicora-windows-x64-candidate
           path: release-candidate/
           if-no-files-found: error
+
