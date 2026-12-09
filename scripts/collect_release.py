@@ -1,5 +1,7 @@
 """Collect candidate binaries, source and notices; never publish a release."""
+import argparse
 import hashlib
+import tempfile
 import json
 from pathlib import Path
 import shutil
@@ -13,6 +15,8 @@ OUT = ROOT / 'release-candidate'
 FONT = 'liberation-fonts-1.07.4.tar.gz'
 URL = 'https://deb.debian.org/debian/pool/main/f/fonts-liberation/fonts-liberation_1.07.4.orig.tar.gz'
 
+FONT_SHA256 = 'ad98b7498dc2992f7f0868f79b65ce4a720a3acdb63ab3f1f1cb6881117a5406'
+
 
 def digest(path):
     with path.open('rb') as f:
@@ -20,6 +24,8 @@ def digest(path):
 
 
 def check_font_source(path):
+    if digest(path) != FONT_SHA256:
+        raise RuntimeError('Font source SHA-256 mismatch')
     with tarfile.open(path, 'r:gz') as archive:
         names = {Path(m.name).name.lower() for m in archive if m.isfile()}
     for suffix in ('regular', 'bold', 'italic', 'bolditalic'):
@@ -29,14 +35,30 @@ def check_font_source(path):
         raise RuntimeError('Missing font license or build materials')
 
 
-def main():
+def prepare_font_source(path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + '.part')
+    try:
+        with urllib.request.urlopen(URL, timeout=90) as response, temporary.open('wb') as dest:
+            shutil.copyfileobj(response, dest)
+        check_font_source(temporary)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+    print('PASS: verified font source')
+
+
+def main(font_source):
+    font_source = Path(font_source).resolve()
+    check_font_source(font_source)
+    if font_source.is_relative_to(OUT.resolve()):
+        raise RuntimeError('Font source must be outside the output directory')
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
     font = OUT / FONT
-    # Upstream source must actually be downloaded; no dummy file or hash.
-    with urllib.request.urlopen(URL, timeout=90) as response, font.open('wb') as dest:
-        shutil.copyfileobj(response, dest)
+    shutil.copy2(font_source, font)
     check_font_source(font)
     metadata = json.loads(subprocess.check_output([
         'cargo', 'metadata', '--locked', '--format-version', '1',
@@ -88,4 +110,17 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--prepare-font', type=Path)
+    modes.add_argument('--font-source', type=Path)
+    args = parser.parse_args()
+    if args.prepare_font:
+        prepare_font_source(args.prepare_font)
+    elif args.font_source:
+        main(args.font_source)
+    else:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / FONT
+            prepare_font_source(path)
+            main(path)

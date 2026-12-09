@@ -11,6 +11,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Download and verify font source before compilation
+        run: python scripts/collect_release.py --prepare-font "$env:RUNNER_TEMP/liberation-source.tar.gz"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -24,13 +26,27 @@ jobs:
       - run: rustup default stable-msvc
       - name: Check locked Cargo metadata
         run: cargo metadata --locked --format-version 1 --manifest-path src-tauri/Cargo.toml --no-deps
-      - run: cargo install cargo-audit --locked
+      - name: Restore Cargo audit tool
+        id: audit-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cargo/bin/cargo-audit.exe
+          key: ${{ runner.os }}-${{ runner.arch }}-plicora-audit-0.23.0-v1
+      - name: Install Cargo audit tool
+        if: steps.audit-cache.outputs.cache-hit != 'true'
+        run: cargo install cargo-audit --version 0.23.0 --locked
+      - name: Save Cargo audit tool
+        if: steps.audit-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cargo/bin/cargo-audit.exe
+          key: ${{ steps.audit-cache.outputs.cache-primary-key }}
       - run: cargo audit --file src-tauri/Cargo.lock --deny warnings --ignore RUSTSEC-2026-0543
-      - run: cargo install tauri-cli --version "^2" --locked
       - run: python stage.py
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: cargo install tauri-cli --version "^2" --locked
       - run: cargo tauri build -- --locked
-      - run: python scripts/collect_release.py
+      - run: python scripts/collect_release.py --font-source "$env:RUNNER_TEMP/liberation-source.tar.gz"
       - uses: actions/upload-artifact@v4
         with:
           name: plicora-windows-x64-candidate
