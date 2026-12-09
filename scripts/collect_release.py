@@ -11,7 +11,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'release-candidate'
 FONT = 'liberation-fonts-1.07.4.tar.gz'
-URL = 'https://releases.pagure.org/liberation-fonts/' + FONT
+URL = 'https://deb.debian.org/debian/pool/main/f/fonts-liberation/fonts-liberation_1.07.4.orig.tar.gz'
 
 
 def digest(path):
