@@ -63,7 +63,7 @@ def main(font_source):
     metadata = json.loads(subprocess.check_output([
         'cargo', 'metadata', '--locked', '--format-version', '1',
         '--filter-platform', 'x86_64-pc-windows-msvc',
-        '--manifest-path', str(ROOT/'src-tauri/Cargo.toml')], text=True))
+        '--manifest-path', str(ROOT/'src-tauri/Cargo.toml')], encoding='utf-8'))
     notices = OUT / 'licenses'
     notices.mkdir()
     inventory = []
@@ -98,7 +98,7 @@ def main(font_source):
         raise RuntimeError(f'Expected one NSIS installer, got {len(installers)}')
     exe = target/'plicora.exe'
     shutil.copy2(installers[0], OUT/'Plicora-v1-Windows-x64-setup.exe')
-    with zipfile.ZipFile(OUT/'Plicora-v1-Windows-x64-portable.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(OUT/'Plicora-v1-Windows-x64-portable.zip', 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
         z.write(exe, 'Plicora.exe')
         for name in (FONT, 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'PRIVACY.md', 'rust-license-inventory.json'):
             z.write(OUT/name, name)
